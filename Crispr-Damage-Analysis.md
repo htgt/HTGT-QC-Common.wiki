@@ -1,6 +1,7 @@
-This software attempts to identify any damage caused to a allele by crispr or group of crisprs targeted to a specific location.
+This software attempts to identify damage caused to a allele by a crispr or group of crisprs targeted to a specific location.
 This is done by running sequencing primers across the region targeted by the crisprs and analysing the reads produced.
-It works best when looking at reads from only one allele, which is the case in the majority of the analysis we do where the matching region on the other allele will have been replaced with some non genomic dna (cassette).
+
+**Note** It works best when looking at reads from only one allele, which is the case in the majority of the analysis we do where the matching region on the other allele will have been replaced with some non genomic dna (cassette).
 
 # Analysis Stages
 The basic steps taken by the software:
