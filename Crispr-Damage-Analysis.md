@@ -5,45 +5,46 @@ This is done by running sequencing primers across the region targeted by the cri
 
 # Analysis Stages
 The basic steps taken by the software:
+
 1. Align reads to genome, produce SAM file.
-2. Convert SAM to BAM files.
-3. Filter reads.
-4. Run mpileup, produce pileup and BCF files.
-5. Parse pileup file, generate data to display to users.
-6. Call variants, produce VCF file.
-7. Filter variants in VCF to target region.
-8. Process VCF file.
-8. Run Ensembl Variant Effect Predictor against VCF file.
+1. Convert SAM to BAM files.
+1. Filter reads.
+1. Run mpileup, produce pileup and BCF files.
+1. Parse pileup file, generate data to display to users.
+1. Call variants, produce VCF file.
+1. Filter variants in VCF to target region.
+1. Process VCF file.
+1. Run Ensembl Variant Effect Predictor against VCF file.
 
 The main module that carries out these steps is [HTGT::QC::Util::CrisprDamageVEP](https://github.com/htgt/HTGT-QC-Common/blob/master/lib/HTGT/QC/Util/CrisprDamageVEP.pm).
 
-Required the followign inputs to run analysis:
-* Forward and or reverse reads, in form of [Bio::Seq](https://metacpan.org/pod/Bio::Seq) objects.
+Required the following inputs to run analysis:
+* Forward and/or reverse reads, in form of [Bio::Seq](https://metacpan.org/pod/Bio::Seq) objects.
 * Target Information:
-    * Species ( currently can analyse Human or Mouse )
+    * Species ( currently Human or Mouse )
     * Target chromosome
     * Target start and end genomic coordinates.
 
 ## Align Reads
-* Align the forward and/or reverse reads against the reference genome using bwa mem.
+* Align the forward and/or reverse reads against the reference genome using `bwa mem`.
 * Output is a SAM file.
-* Used can optionally send in the SAM file as a attribute if they have already aligned reads.
+* User can optionally send in the SAM file as a attribute if they have already aligned reads.
 * BWA mem is run with a gap open penalty of 2 ( default is 6 ).
     * This is to try and align reads against large deletions.
 
 ## Convert SAM to BAM
 * Convert SAM file to sorted BAM file
     * This is the required input to mpileup
-* Run `samtools sort` to sort output
-* Pipe output into `samtools view` to convert into BAM file
+* Run `samtools sort` to sort output.
+* Pipe output into `samtools view` to convert into BAM file.
     * Also filter out any secondary alignments using bit flags.
 
 
 ## Filter Reads
-* Remove reads that do not overlap the target region ( each read has one alignment ).
+* Remove reads that do not overlap the target region.
 * First index the BAM file with `samtools index`.
 * Filter out alignments using `samtools view`.
-* Die if we have no reads overlapping target region.
+* Exit if we have no reads overlapping target region.
 
 ## Run mpileup
 * Run `samtools mpileup` on the sorted & filtered BAM file.
@@ -96,6 +97,7 @@ The software can be used independently of LIMS2.
 * Driver script [crispr_damage_analysis.pl](https://github.com/htgt/HTGT-QC-Common/blob/master/bin/crispr_damage_analysis.pl).
 * Usage instructions for script: `crispr_damage_analysis.pl --man`
 * Has option to work with fasta files, SAM files or SCF files.
+    * Example below is for a SAM file.
 
 ```
 crispr_damage_analysis.pl --dir HUEPD0032_1_H03 --species Human --sam-file HUEPD0032_1_H03.sam --target-start 67616830 --target-end 67616901 --target-chr 16 --target-strand 1
@@ -109,8 +111,9 @@ crispr_damage_analysis.pl --dir HUEPD0032_1_H03 --species Human --sam-file HUEPD
 * All of the reads on the sequencing project are aligned at one time to speed up the analysis.
     * The resulting SAM file is split up by wells.
 
-# Het Reads
-* There was a system setup to try and analyse heterozygous reads, but it does not work well and is prone to throwing errors.
+# Heterozygous Reads
+* You may get mixed reads, with calls from both alleles, presumably with damage on one allele and wildtype sequence on the other.
+* In these cases we try and deduce the sequence on the damaged allele, but it does not work well and is prone to throwing errors.
 * A SCF file with known heterozygous reads must be passed to the script, e.g.:
 
 ```
