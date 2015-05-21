@@ -106,13 +106,19 @@ crispr_damage_analysis.pl --dir HUEPD0032_1_H03 --species Human --sam-file HUEPD
 ## LIMS2 - Crispr ES QC
 * The Crispr ES QC system in LIMS2 uses the above modules to analyse crispr damage on plates in LIMS2.
     * This is misnamed, it can be run on any plate with linked crisprs, not just ES cells, for example crispr off target analysis is done on CRISPR plates.
-    * It should really be called Crispr Damage QC.
 * The [LIMS2::Model::Util::CrisprESQC](https://github.com/htgt/LIMS2-WebApp/blob/devel/lib/LIMS2/Model/Util/CrisprESQC.pm) module gathers all the required data for each well on the plate and runs it through CrisprDamageVEP analysis.
     * The crispr(s) in each well defines the target region.
     * The sequencing project for each plate provides the reads to analyse.
 * All of the reads on the sequencing project are aligned at one time to speed up the analysis.
     * The resulting SAM file is split up by wells.
+* The interface to submit this type of QC job is at [http://www.sanger.ac.uk/htgt/lims2/user/crisprqc/submit_qc_run](http://www.sanger.ac.uk/htgt/lims2/user/crisprqc/submit_qc_run).
 
+### Crispr Off Target QC
+* Done via Crispr ES QC system: This system is misnamed, it can be run on any plate with linked crisprs, not just ES cells, for example this qc is done on CRISPR plates.
+* You need to create a new CRISPR plate, each well will be one of the off target crisprs you want to analyse.
+* The layout of this plate will depend on how the lab has layed out the sequencing plate for this analysis.
+    * You need to match the crisprs in each well to this sequencing plate.
+* Once you have the CRISPR plate and the sequencing plate has been analysed you can run it through the Crispr ES QC system as normal.
 
 # Heterozygous Reads
 * You may get mixed reads, with calls from both alleles, presumably with damage on one allele and wildtype sequence on the other.
