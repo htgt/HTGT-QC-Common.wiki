@@ -26,11 +26,12 @@ Required the following inputs to run analysis:
     * Target start and end genomic coordinates.
 
 ## Align Reads
-* Align the forward and/or reverse reads against the reference genome using `bwa mem`.
-* Output is a SAM file.
+* Align each forward and/or reverse read against the target region of the reference genome using blat.
+* Output is a PSLX file.
+* PSLX file is converted to a SAM file containing only the highest scoring alignment for the forward and reverse read.
 * User can optionally send in the SAM file as a attribute if they have already aligned reads.
-* BWA mem is run with a gap open penalty of 2 ( default is 6 ).
-    * This is to try and align reads against large deletions.
+
+NB: BWA mem was originally used for the alignment but it was unable to align over long deletions. We switched to using blat in May 2016. The module that performs the alignment is [LIMS2::Model::Util::CrisprESQC](https://github.com/htgt/LIMS2-WebApp/blob/master/lib/LIMS2/Model/Util/CrisprESQC.pm).
 
 ## Convert SAM to BAM
 * Convert SAM file to sorted BAM file
